@@ -1,0 +1,2533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estudio Eboli — Arquitectura e Inversión Inmobiliaria</title>
+
+  <!-- Google Fonts: Cormorant Garamond (display) + DM Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       RESET & VARIABLES
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --carbon:   #0e0e0e;
+      --charcoal: #1a1a1a;
+      --concrete: #2e2e2e;
+      --ash:      #4a4a4a;
+      --silver:   #9a9a9a;
+      --platinum: #c8c8c8;
+      --sand:     #d4c5a9;
+      --warm:     #f5f0e8;
+      --white:    #fafaf8;
+      --accent:   #b8a98a;
+
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --font-body:    'DM Sans', Helvetica, sans-serif;
+
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-cin:  cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      background: var(--carbon);
+      color: var(--warm);
+      font-family: var(--font-body);
+      font-weight: 300;
+      line-height: 1.7;
+      overflow-x: hidden;
+      cursor: default;
+    }
+
+    ::selection { background: var(--accent); color: var(--carbon); }
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ============================================================
+       SCROLLBAR
+    ============================================================ */
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: var(--carbon); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); }
+
+    /* ============================================================
+       UTILITY
+    ============================================================ */
+    .section { padding: 120px 0; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 48px; }
+
+    .label {
+      font-family: var(--font-body);
+      font-size: 10px;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 24px;
+    }
+
+    .heading-xl {
+      font-family: var(--font-display);
+      font-size: clamp(52px, 7vw, 110px);
+      font-weight: 300;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+    }
+
+    .heading-lg {
+      font-family: var(--font-display);
+      font-size: clamp(38px, 5vw, 72px);
+      font-weight: 300;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    .heading-md {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3vw, 48px);
+      font-weight: 300;
+      line-height: 1.1;
+    }
+
+    .body-text {
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--silver);
+      line-height: 1.8;
+      max-width: 560px;
+    }
+
+    .divider {
+      width: 60px;
+      height: 1px;
+      background: var(--accent);
+      margin-bottom: 32px;
+    }
+
+    /* ============================================================
+       REVEAL ANIMATIONS
+    ============================================================ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.9s var(--ease-expo), transform 0.9s var(--ease-expo);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* ============================================================
+       NAVBAR
+    ============================================================ */
+    #navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 28px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.4s var(--ease-cin), padding 0.4s var(--ease-cin), backdrop-filter 0.4s;
+    }
+
+    #navbar.scrolled {
+      background: rgba(14,14,14,0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 18px 48px;
+      border-bottom: 1px solid rgba(184,169,138,0.12);
+    }
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      color: var(--white);
+    }
+
+    .nav-logo span { color: var(--accent); }
+
+    .nav-links {
+      display: flex;
+      gap: 40px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--platinum);
+      transition: color 0.3s;
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 1px;
+      background: var(--accent);
+      transition: width 0.3s var(--ease-cin);
+    }
+
+    .nav-links a:hover { color: var(--white); }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* Hamburger */
+    .nav-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .nav-toggle span {
+      display: block;
+      width: 24px; height: 1px;
+      background: var(--white);
+      transition: all 0.3s;
+    }
+    .nav-toggle.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+    .nav-toggle.open span:nth-child(2) { opacity: 0; }
+    .nav-toggle.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--carbon);
+      z-index: 999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 40px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 300;
+      letter-spacing: 0.1em;
+      color: var(--warm);
+      transition: color 0.3s;
+    }
+    .mobile-menu a:hover { color: var(--accent); }
+
+    /* ============================================================
+       HERO
+    ============================================================ */
+    #hero {
+      position: relative;
+      height: 100vh;
+      min-height: 700px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: var(--charcoal);
+      /* Insertar imagen o video de fondo aquí */
+    }
+
+    /* Placeholder grid pattern — reemplazar con imagen/video real */
+    .hero-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(184,169,138,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(184,169,138,0.04) 1px, transparent 1px);
+      background-size: 80px 80px;
+    }
+
+    .hero-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(14,14,14,0.98) 0%,
+        rgba(14,14,14,0.5) 50%,
+        rgba(14,14,14,0.2) 100%
+      );
+    }
+
+    /* Imagen de fondo hero — reemplazar el background-color por una imagen real */
+    .hero-image-placeholder {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #1a1a1a 0%, #0e0e0e 100%);
+      /* INSTRUCCIÓN: reemplazar esta línea con:
+         background-image: url('ruta/render-arquitectonico.jpg');
+         background-size: cover;
+         background-position: center;
+      */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ash);
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      z-index: 0;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 0 48px 100px;
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .hero-tag {
+      font-size: 10px;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .hero-tag::before {
+      content: '';
+      display: inline-block;
+      width: 40px; height: 1px;
+      background: var(--accent);
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(48px, 7vw, 120px);
+      font-weight: 300;
+      line-height: 0.92;
+      letter-spacing: -0.03em;
+      margin-bottom: 40px;
+      max-width: 900px;
+    }
+
+    .hero-title em { font-style: italic; color: var(--accent); }
+
+    .hero-sub {
+      font-size: 14px;
+      font-weight: 300;
+      color: var(--silver);
+      letter-spacing: 0.08em;
+      margin-bottom: 56px;
+      max-width: 480px;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      padding: 16px 40px;
+      background: var(--accent);
+      color: var(--carbon);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      border: 1px solid var(--accent);
+      cursor: pointer;
+      transition: background 0.3s, color 0.3s;
+    }
+    .btn-primary:hover { background: transparent; color: var(--accent); }
+
+    .btn-outline {
+      padding: 16px 40px;
+      background: transparent;
+      color: var(--warm);
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      border: 1px solid rgba(255,255,255,0.2);
+      cursor: pointer;
+      transition: border-color 0.3s, color 0.3s;
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    .hero-scroll-hint {
+      position: absolute;
+      bottom: 40px; right: 48px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      font-size: 9px;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--silver);
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 60px;
+      background: linear-gradient(to bottom, var(--accent), transparent);
+      animation: scrollPulse 2s infinite;
+    }
+
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.4; transform: scaleY(0.8); }
+      50%       { opacity: 1;   transform: scaleY(1); }
+    }
+
+    /* ============================================================
+       QUIÉNES SOMOS
+    ============================================================ */
+    #nosotros { background: var(--carbon); }
+
+    .nosotros-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 100px;
+      align-items: center;
+    }
+
+    .nosotros-image {
+      aspect-ratio: 4/5;
+      background: var(--charcoal);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nosotros-image::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 200px;
+      background: linear-gradient(to top, var(--carbon), transparent);
+    }
+
+    .nosotros-stat {
+      display: flex;
+      gap: 48px;
+      margin-top: 48px;
+    }
+
+    .stat-item .number {
+      font-family: var(--font-display);
+      font-size: 52px;
+      font-weight: 300;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .stat-item .stat-label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--silver);
+      margin-top: 6px;
+    }
+
+    /* ============================================================
+       VALORES
+    ============================================================ */
+    #valores { background: var(--charcoal); }
+
+    .valores-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 72px;
+    }
+
+    .valor-card {
+      background: var(--carbon);
+      padding: 56px 40px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.4s var(--ease-expo);
+      cursor: default;
+    }
+
+    .valor-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 100%; height: 2px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s var(--ease-expo);
+    }
+
+    .valor-card:hover { transform: translateY(-4px); }
+    .valor-card:hover::before { transform: scaleX(1); }
+
+    .valor-icon {
+      width: 48px; height: 48px;
+      margin-bottom: 32px;
+      position: relative;
+    }
+
+    .valor-icon svg {
+      width: 100%; height: 100%;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 1.2;
+    }
+
+    .valor-number {
+      position: absolute;
+      top: 40px; right: 40px;
+      font-family: var(--font-display);
+      font-size: 80px;
+      font-weight: 300;
+      color: rgba(184,169,138,0.06);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .valor-title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      margin-bottom: 16px;
+    }
+
+    .valor-desc {
+      font-size: 14px;
+      color: var(--silver);
+      line-height: 1.8;
+    }
+
+    /* ============================================================
+       PORTAFOLIO
+    ============================================================ */
+    #portafolio { background: var(--carbon); }
+
+    .portfolio-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 72px;
+    }
+
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+
+    .portfolio-card {
+      position: relative;
+      aspect-ratio: 3/4;
+      overflow: hidden;
+      background: var(--charcoal);
+      cursor: pointer;
+    }
+
+    .portfolio-card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(14,14,14,0.95) 0%, rgba(14,14,14,0.2) 60%, transparent 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 40px 36px;
+      transition: background 0.4s;
+    }
+
+    .portfolio-card:hover .portfolio-card-overlay {
+      background: linear-gradient(to top, rgba(14,14,14,0.98) 0%, rgba(14,14,14,0.5) 70%, transparent 100%);
+    }
+
+    .portfolio-card-cat {
+      font-size: 10px;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .portfolio-card-title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 300;
+      margin-bottom: 16px;
+    }
+
+    .portfolio-card-desc {
+      font-size: 13px;
+      color: var(--silver);
+      line-height: 1.7;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s var(--ease-expo);
+    }
+
+    .portfolio-card:hover .portfolio-card-desc { max-height: 80px; }
+
+    /* ============================================================
+       COMPLEJO PLATA — HEADER
+    ============================================================ */
+    #complejo {
+      background: var(--charcoal);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #complejo::before {
+      content: '';
+      position: absolute;
+      top: -200px; right: -200px;
+      width: 700px; height: 700px;
+      border-radius: 50%;
+      border: 1px solid rgba(184,169,138,0.06);
+      pointer-events: none;
+    }
+
+    #complejo::after {
+      content: '';
+      position: absolute;
+      top: -100px; right: -100px;
+      width: 450px; height: 450px;
+      border-radius: 50%;
+      border: 1px solid rgba(184,169,138,0.08);
+      pointer-events: none;
+    }
+
+    .complejo-header {
+      text-align: center;
+      margin-bottom: 80px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .complejo-badge {
+      display: inline-block;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 9px;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      padding: 8px 24px;
+      margin-bottom: 40px;
+    }
+
+    .complejo-title {
+      font-family: var(--font-display);
+      font-size: clamp(60px, 10vw, 140px);
+      font-weight: 300;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      color: var(--white);
+    }
+
+    .complejo-sub {
+      font-size: 15px;
+      color: var(--silver);
+      letter-spacing: 0.08em;
+      margin-top: 24px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Métricas */
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1px solid rgba(184,169,138,0.15);
+      margin-top: 80px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .metric-item {
+      padding: 48px 40px;
+      border-right: 1px solid rgba(184,169,138,0.15);
+      text-align: center;
+    }
+
+    .metric-item:last-child { border-right: none; }
+
+    .metric-value {
+      font-family: var(--font-display);
+      font-size: 52px;
+      font-weight: 300;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--silver);
+    }
+
+    /* ============================================================
+       DESCRIPCIÓN COMPLEJO
+    ============================================================ */
+    .complejo-desc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+      margin-top: 100px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .complejo-render {
+      aspect-ratio: 1;
+      background: var(--carbon);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .complejo-features {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      margin-top: 48px;
+    }
+
+    .feature-item {
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+      padding-bottom: 32px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .feature-item:last-child { border-bottom: none; }
+
+    .feature-icon {
+      width: 36px; height: 36px;
+      flex-shrink: 0;
+      border: 1px solid rgba(184,169,138,0.3);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .feature-icon svg {
+      width: 16px; height: 16px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 1.5;
+    }
+
+    .feature-title {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .feature-desc {
+      font-size: 13px;
+      color: var(--silver);
+      line-height: 1.7;
+    }
+
+    /* ============================================================
+       PILARES
+    ============================================================ */
+    #pilares { background: var(--carbon); }
+
+    .pilares-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 72px;
+    }
+
+    .pilar-card {
+      padding: 48px 40px;
+      background: var(--charcoal);
+      border-top: 2px solid transparent;
+      transition: border-color 0.3s, background 0.3s;
+    }
+
+    .pilar-card:hover {
+      border-color: var(--accent);
+      background: #1e1e1e;
+    }
+
+    .pilar-num {
+      font-family: var(--font-display);
+      font-size: 64px;
+      font-weight: 300;
+      color: rgba(184,169,138,0.12);
+      line-height: 1;
+      margin-bottom: 24px;
+    }
+
+    .pilar-title {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .pilar-desc {
+      font-size: 14px;
+      color: var(--silver);
+      line-height: 1.7;
+    }
+
+    /* ============================================================
+       ANÁLISIS TÉCNICO Y FINANCIERO
+    ============================================================ */
+    #analisis { background: var(--charcoal); }
+
+    .analisis-tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 64px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      padding: 16px 32px;
+      background: transparent;
+      border: none;
+      color: var(--silver);
+      font-family: var(--font-body);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color 0.3s, border-color 0.3s;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      margin-bottom: 48px;
+    }
+
+    .kpi-card {
+      background: var(--carbon);
+      padding: 36px 32px;
+    }
+
+    .kpi-label {
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--silver);
+      margin-bottom: 12px;
+    }
+
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: 44px;
+      font-weight: 300;
+      color: var(--warm);
+      line-height: 1;
+    }
+
+    .kpi-value.positive { color: #7db97d; }
+    .kpi-value small { font-size: 20px; color: var(--silver); }
+
+    /* Progress bars */
+    .progress-section { margin-top: 48px; }
+
+    .progress-item {
+      margin-bottom: 32px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .progress-name {
+      font-size: 12px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--warm);
+    }
+
+    .progress-val {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 300;
+      color: var(--accent);
+    }
+
+    .progress-bar {
+      height: 2px;
+      background: rgba(255,255,255,0.07);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #d4c5a9);
+      width: 0;
+      transition: width 1.2s var(--ease-expo);
+    }
+
+    /* Riesgos */
+    .riesgos-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      margin-top: 72px;
+    }
+
+    .riesgo-card {
+      background: var(--carbon);
+      padding: 40px;
+      position: relative;
+    }
+
+    .riesgo-tag {
+      font-size: 9px;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: #c87979;
+      margin-bottom: 16px;
+    }
+
+    .mitigacion-tag {
+      font-size: 9px;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: #7db97d;
+      margin-bottom: 16px;
+    }
+
+    .riesgo-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 400;
+      margin-bottom: 12px;
+    }
+
+    .riesgo-desc {
+      font-size: 13px;
+      color: var(--silver);
+      line-height: 1.7;
+    }
+
+    /* BIM */
+    .bim-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 48px;
+    }
+
+    .bim-stat {
+      background: var(--carbon);
+      padding: 48px 40px;
+      text-align: center;
+    }
+
+    .bim-number {
+      font-family: var(--font-display);
+      font-size: 72px;
+      font-weight: 300;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .bim-suffix {
+      font-size: 32px;
+      color: var(--silver);
+    }
+
+    .bim-label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--silver);
+      margin-top: 16px;
+    }
+
+    /* ============================================================
+       TIMELINE
+    ============================================================ */
+    #timeline { background: var(--carbon); }
+
+    .timeline-track {
+      position: relative;
+      margin-top: 80px;
+      padding: 0 0 0 60px;
+    }
+
+    .timeline-track::before {
+      content: '';
+      position: absolute;
+      left: 11px; top: 0; bottom: 0;
+      width: 1px;
+      background: rgba(184,169,138,0.2);
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 72px;
+    }
+
+    .timeline-item:last-child { margin-bottom: 0; }
+
+    .timeline-dot {
+      position: absolute;
+      left: -60px; top: 4px;
+      width: 24px; height: 24px;
+      border: 1px solid var(--accent);
+      background: var(--carbon);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .timeline-dot::after {
+      content: '';
+      width: 8px; height: 8px;
+      background: var(--accent);
+    }
+
+    .timeline-phase {
+      font-size: 10px;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .timeline-title {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 300;
+      margin-bottom: 12px;
+    }
+
+    .timeline-desc {
+      font-size: 14px;
+      color: var(--silver);
+      line-height: 1.7;
+      max-width: 560px;
+    }
+
+    .timeline-period {
+      display: inline-block;
+      margin-top: 16px;
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--concrete);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 6px 16px;
+    }
+
+    /* ============================================================
+       INVERSIÓN & RENTABILIDAD
+    ============================================================ */
+    #inversion { background: var(--charcoal); }
+
+    .inversion-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    .roi-card {
+      background: var(--carbon);
+      padding: 56px 48px;
+      border: 1px solid rgba(184,169,138,0.12);
+      position: relative;
+    }
+
+    .roi-card::before {
+      content: 'ROI';
+      position: absolute;
+      top: 24px; right: 32px;
+      font-family: var(--font-display);
+      font-size: 80px;
+      font-weight: 300;
+      color: rgba(184,169,138,0.04);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .roi-main {
+      font-family: var(--font-display);
+      font-size: 100px;
+      font-weight: 300;
+      color: var(--accent);
+      line-height: 0.9;
+      margin-bottom: 8px;
+    }
+
+    .roi-label {
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--silver);
+      margin-bottom: 48px;
+    }
+
+    .roi-details {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .roi-detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .roi-detail-row:last-child { border-bottom: none; }
+
+    .roi-detail-key {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--silver);
+    }
+
+    .roi-detail-val {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 300;
+      color: var(--warm);
+    }
+
+    .roi-detail-val.good { color: #7db97d; }
+
+    /* Simulated chart */
+    .chart-area {
+      margin-top: 48px;
+    }
+
+    .chart-label {
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--silver);
+      margin-bottom: 24px;
+    }
+
+    /* INSTRUCCIÓN: reemplazar .chart-bars con gráfica real (Chart.js, etc.) */
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 200px;
+      padding-top: 20px;
+    }
+
+    .bar-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar {
+      width: 100%;
+      background: linear-gradient(to top, var(--accent), rgba(184,169,138,0.3));
+      transition: height 1.2s var(--ease-expo);
+      min-height: 4px;
+    }
+
+    .bar-year {
+      font-size: 9px;
+      letter-spacing: 0.15em;
+      color: var(--ash);
+    }
+
+    /* ============================================================
+       GALERÍA
+    ============================================================ */
+    #galeria { background: var(--carbon); }
+
+    .galeria-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      grid-template-rows: auto;
+      gap: 2px;
+      margin-top: 72px;
+    }
+
+    /* Celda grande */
+    .gal-big   { grid-column: span 8; grid-row: span 2; aspect-ratio: 16/9; }
+    .gal-med   { grid-column: span 4; aspect-ratio: 4/3; }
+    .gal-sm    { grid-column: span 6; aspect-ratio: 16/9; }
+    .gal-tall  { grid-column: span 4; grid-row: span 2; aspect-ratio: 3/4; }
+    .gal-wide  { grid-column: span 8; aspect-ratio: 16/9; }
+
+    .gal-item {
+      background: var(--charcoal);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .gal-item::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(184,169,138,0.1);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .gal-item:hover::after { opacity: 1; }
+
+    /* ============================================================
+       CONTACTO
+    ============================================================ */
+    #contacto { background: var(--charcoal); }
+
+    .contacto-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 100px;
+      align-items: start;
+    }
+
+    .contacto-info p {
+      font-size: 15px;
+      color: var(--silver);
+      line-height: 1.8;
+      margin-bottom: 48px;
+    }
+
+    .contact-detail {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .contact-detail-icon {
+      width: 32px; height: 32px;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid rgba(184,169,138,0.25);
+    }
+
+    .contact-detail-icon svg {
+      width: 14px; height: 14px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 1.5;
+    }
+
+    .contact-detail-text {
+      font-size: 14px;
+      color: var(--silver);
+    }
+
+    .contact-detail-text strong {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--warm);
+      margin-bottom: 4px;
+      font-weight: 400;
+    }
+
+    /* Mapa placeholder */
+    .map-placeholder {
+      height: 200px;
+      background: var(--carbon);
+      margin-top: 40px;
+      border: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--ash);
+      position: relative;
+    }
+
+    /* INSTRUCCIÓN: reemplazar el div .map-placeholder con un iframe de Google Maps */
+
+    /* Formulario */
+    .form-group {
+      margin-bottom: 28px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--silver);
+      margin-bottom: 10px;
+    }
+
+    .form-input {
+      width: 100%;
+      background: var(--carbon);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-bottom: 1px solid rgba(184,169,138,0.3);
+      color: var(--warm);
+      padding: 16px 0;
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 300;
+      outline: none;
+      transition: border-color 0.3s;
+      border-left: none; border-top: none; border-right: none;
+      background: transparent;
+    }
+
+    .form-input:focus { border-bottom-color: var(--accent); }
+
+    .form-input::placeholder { color: var(--ash); }
+
+    textarea.form-input {
+      resize: none;
+      height: 100px;
+    }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    #footer {
+      background: var(--carbon);
+      border-top: 1px solid rgba(184,169,138,0.1);
+      padding: 64px 0 40px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 32px;
+      margin-bottom: 48px;
+    }
+
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      color: var(--white);
+    }
+
+    .footer-logo span { color: var(--accent); }
+
+    .footer-social {
+      display: flex;
+      gap: 20px;
+    }
+
+    .social-link {
+      width: 36px; height: 36px;
+      border: 1px solid rgba(255,255,255,0.1);
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.3s;
+    }
+
+    .social-link:hover { border-color: var(--accent); }
+
+    .social-link svg {
+      width: 14px; height: 14px;
+      stroke: var(--silver);
+      fill: none;
+      stroke-width: 1.5;
+      transition: stroke 0.3s;
+    }
+
+    .social-link:hover svg { stroke: var(--accent); }
+
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 32px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-copy {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      color: var(--ash);
+    }
+
+    .footer-location {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--ash);
+      text-transform: uppercase;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 1024px) {
+      .container { padding: 0 32px; }
+      .nosotros-grid,
+      .complejo-desc-grid,
+      .inversion-layout,
+      .contacto-layout { grid-template-columns: 1fr; gap: 48px; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .pilares-grid { grid-template-columns: repeat(2, 1fr); }
+      .metrics-row { grid-template-columns: repeat(2, 1fr); }
+      .metrics-row .metric-item:nth-child(2) { border-right: none; }
+      .galeria-grid { grid-template-columns: 1fr 1fr; }
+      .gal-big, .gal-med, .gal-sm, .gal-tall, .gal-wide {
+        grid-column: span 1; grid-row: span 1; aspect-ratio: 4/3;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .section { padding: 80px 0; }
+      .container { padding: 0 24px; }
+      #navbar { padding: 20px 24px; }
+      #navbar.scrolled { padding: 14px 24px; }
+      .nav-links { display: none; }
+      .nav-toggle { display: flex; }
+      .hero-content { padding: 0 24px 80px; }
+      .hero-scroll-hint { display: none; }
+      .valores-grid,
+      .portfolio-grid,
+      .pilares-grid,
+      .riesgos-grid,
+      .bim-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .metrics-row { grid-template-columns: repeat(2, 1fr); }
+      .portfolio-header { flex-direction: column; align-items: flex-start; gap: 24px; }
+      .nosotros-stat { flex-direction: column; gap: 28px; }
+      .footer-inner { flex-direction: column; align-items: flex-start; }
+      .footer-bottom { flex-direction: column; }
+      .analisis-tabs { gap: 0; }
+      .tab-btn { padding: 12px 18px; }
+      .galeria-grid { grid-template-columns: 1fr; }
+      .gal-big, .gal-med, .gal-sm, .gal-tall, .gal-wide {
+        grid-column: span 1; grid-row: span 1; aspect-ratio: 16/9;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ============================================================
+       MENÚ MÓVIL
+  ============================================================ -->
+  <nav class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <a href="#inicio" onclick="closeMobile()">Inicio</a>
+    <a href="#nosotros" onclick="closeMobile()">Nosotros</a>
+    <a href="#portafolio" onclick="closeMobile()">Proyectos</a>
+    <a href="#complejo" onclick="closeMobile()">Complejo Plata</a>
+    <a href="#inversion" onclick="closeMobile()">Inversión</a>
+    <a href="#contacto" onclick="closeMobile()">Contacto</a>
+  </nav>
+
+  <!-- ============================================================
+       1. NAVBAR
+  ============================================================ -->
+  <header id="navbar" role="navigation" aria-label="Menú principal">
+    <div class="nav-logo">ESTUDIO <span>EBOLI</span></div>
+
+    <ul class="nav-links">
+      <li><a href="#inicio">Inicio</a></li>
+      <li><a href="#nosotros">Nosotros</a></li>
+      <li><a href="#portafolio">Proyectos</a></li>
+      <li><a href="#complejo">Complejo Plata</a></li>
+      <li><a href="#inversion">Inversión</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+    </ul>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <!-- ============================================================
+       2. HERO PRINCIPAL
+  ============================================================ -->
+  <section id="inicio" aria-label="Inicio">
+    <div id="hero">
+      <!-- INSTRUCCIÓN: Insertar video o render arquitectónico aquí.
+           Ejemplo video:
+           <video class="hero-bg" autoplay muted loop playsinline>
+             <source src="video/render-arquitectonico.mp4" type="video/mp4">
+           </video>
+
+           Ejemplo imagen:
+           <div class="hero-bg" style="background-image:url('img/hero.jpg');background-size:cover;background-position:center;"></div>
+      -->
+      <div class="hero-bg" style="background-image:url('https://i.ibb.co/84mJwxPP/4k-upscaler-result-6.jpg');background-size:cover;background-position:center;">
+      </div>
+
+      <div class="hero-content container">
+        <p class="hero-tag reveal">Arquitectura · Inversión · Legado</p>
+
+        <h1 class="hero-title reveal reveal-delay-1">
+          Transformando<br>
+          el entorno a través<br>
+          de la <em>innovación</em><br>
+          inmobiliaria.
+        </h1>
+
+        <p class="hero-sub reveal reveal-delay-2">
+          Desarrollo de activos inmobiliarios de alto valor en Hidalgo.
+        </p>
+
+        <div class="hero-btns reveal reveal-delay-3">
+          <a href="#complejo" class="btn-primary">Explorar Proyecto</a>
+          <a href="#inversion" class="btn-outline">Ver Inversiones</a>
+        </div>
+      </div>
+
+      <div class="hero-scroll-hint">
+        <div class="scroll-line"></div>
+        Scroll
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       3. QUIÉNES SOMOS
+  ============================================================ -->
+  <section id="nosotros" class="section" aria-labelledby="nosotros-title">
+    <div class="container">
+      <div class="nosotros-grid">
+
+        <!-- Imagen -->
+        <div class="nosotros-image reveal" style="background:none;">
+          <img src="https://i.ibb.co/JTFQ1ZW/CLUB-2.jpg" alt="Estudio Eboli — Club" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+        </div>
+
+        <!-- Texto -->
+        <div>
+          <p class="label reveal">Quiénes somos</p>
+          <div class="divider reveal"></div>
+          <h2 id="nosotros-title" class="heading-lg reveal reveal-delay-1">
+            Diseñamos activos,<br>
+            <em style="font-style:italic;color:var(--accent)">no solo edificios.</em>
+          </h2>
+
+          <p class="body-text reveal reveal-delay-2" style="margin-top:32px">
+            Somos un despacho enfocado en la identificación y desarrollo de activos productivos en el estado de Hidalgo. Nuestra metodología se basa en análisis técnico-legal riguroso, estudios de mercado y una visión arquitectónica enfocada en generar valor y legado duradero.
+          </p>
+
+          <div class="nosotros-stat reveal reveal-delay-3">
+            <div class="stat-item">
+              <div class="number">10+</div>
+              <div class="stat-label">Años de experiencia</div>
+            </div>
+            <div class="stat-item">
+              <div class="number">8</div>
+              <div class="stat-label">Proyectos desarrollados</div>
+            </div>
+            <div class="stat-item">
+              <div class="number">Hgo.</div>
+              <div class="stat-label">Estado de operación</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       4. VALORES
+  ============================================================ -->
+  <section id="valores" class="section" aria-labelledby="valores-title">
+    <div class="container">
+      <p class="label reveal">Filosofía</p>
+      <div class="divider reveal"></div>
+      <h2 id="valores-title" class="heading-lg reveal reveal-delay-1">
+        Tres principios,<br>un mismo rigor.
+      </h2>
+
+      <div class="valores-grid">
+
+        <!-- Card 1 -->
+        <div class="valor-card reveal">
+          <div class="valor-number">01</div>
+          <div class="valor-icon">
+            <!-- Ícono Factibilidad -->
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <rect x="6" y="6" width="36" height="36" rx="1" stroke-width="1.2"/>
+              <path d="M14 24l8 8 12-14" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3 class="valor-title">Factibilidad</h3>
+          <p class="valor-desc">Cada proyecto parte de un análisis técnico-legal exhaustivo. No desarrollamos sin certeza.</p>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="valor-card reveal reveal-delay-1">
+          <div class="valor-number">02</div>
+          <div class="valor-icon">
+            <!-- Ícono Rentabilidad -->
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <polyline points="6,38 16,24 26,30 40,10" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="40" cy="10" r="3" stroke-width="1.2"/>
+            </svg>
+          </div>
+          <h3 class="valor-title">Rentabilidad</h3>
+          <p class="valor-desc">Estructuramos proyectos con retornos sólidos. TIR, VAN y flujo de caja son nuestro lenguaje.</p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="valor-card reveal reveal-delay-2">
+          <div class="valor-number">03</div>
+          <div class="valor-icon">
+            <!-- Ícono Diseño -->
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <polygon points="24,6 42,18 42,30 24,42 6,30 6,18" stroke-width="1.2"/>
+              <circle cx="24" cy="24" r="6" stroke-width="1.2"/>
+            </svg>
+          </div>
+          <h3 class="valor-title">Diseño de Vanguardia</h3>
+          <p class="valor-desc">Arquitectura contemporánea que comunica precisión, sofisticación y permanencia en el tiempo.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       5. PORTAFOLIO
+  ============================================================ -->
+  <section id="portafolio" class="section" aria-labelledby="portafolio-title">
+    <div class="container">
+      <div class="portfolio-header">
+        <div>
+          <p class="label reveal">Portafolio</p>
+          <div class="divider reveal"></div>
+          <h2 id="portafolio-title" class="heading-lg reveal reveal-delay-1">Tipologías<br>de desarrollo.</h2>
+        </div>
+        <p class="body-text reveal reveal-delay-2" style="max-width:340px;text-align:right">
+          Tres líneas estratégicas de inversión con enfoques diferenciados.
+        </p>
+      </div>
+
+      <div class="portfolio-grid">
+
+        <!-- A. Comercial -->
+        <div class="portfolio-card reveal" style="background-image:url('https://i.ibb.co/V0L3nnqw/Area-comercial-airbnb.jpg');background-size:cover;background-position:center;">
+          <div class="portfolio-card-overlay">
+            <span class="portfolio-card-cat">Comercial</span>
+            <h3 class="portfolio-card-title">Espacios Productivos</h3>
+            <p class="portfolio-card-desc">Espacios diseñados para flujo económico y eficiencia operativa.</p>
+          </div>
+        </div>
+
+        <!-- B. Residencial -->
+        <div class="portfolio-card reveal reveal-delay-1" style="background-image:url('https://i.ibb.co/9kDcn4wg/Departamentos-y-acceso.jpg');background-size:cover;background-position:center;">
+          <div class="portfolio-card-overlay">
+            <span class="portfolio-card-cat">Residencial</span>
+            <h3 class="portfolio-card-title">Alta Gama</h3>
+            <p class="portfolio-card-desc">Vivienda contemporánea de alto nivel, pensada para el comprador sofisticado.</p>
+          </div>
+        </div>
+
+        <!-- C. Usos Mixtos -->
+        <div class="portfolio-card reveal reveal-delay-2" style="background-image:url('https://i.ibb.co/SwsMftPQ/Isometrico-airbnb.png');background-size:cover;background-position:center;">
+          <div class="portfolio-card-overlay">
+            <span class="portfolio-card-cat">Usos Mixtos</span>
+            <h3 class="portfolio-card-title">Ecosistemas Vivos</h3>
+            <p class="portfolio-card-desc">Integración de deporte, wellness y vivienda en un solo complejo.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       6. COMPLEJO PLATA — Presentación Premium
+  ============================================================ -->
+  <section id="complejo" class="section" aria-labelledby="complejo-title">
+    <div class="container">
+
+      <!-- Header -->
+      <div class="complejo-header">
+        <div class="complejo-badge reveal">Proyecto Principal 2025–2026</div>
+        <h2 id="complejo-title" class="complejo-title reveal reveal-delay-1">COMPLEJO<br>PLATA</h2>
+        <p class="complejo-sub reveal reveal-delay-2">
+          Ecosistema de Vida, Deporte y Residencial<br>en San Agustín Tlaxiaca, Hidalgo.
+        </p>
+      </div>
+
+      <!-- Métricas -->
+      <div class="metrics-row reveal">
+        <div class="metric-item">
+          <div class="metric-value">5,000</div>
+          <div class="metric-label">m² de desarrollo</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-value">Mixto</div>
+          <div class="metric-label">Uso del suelo</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-value">3</div>
+          <div class="metric-label">Componentes integrados</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-value">Hgo.</div>
+          <div class="metric-label">Hidalgo, México</div>
+        </div>
+      </div>
+
+      <!-- Descripción + Render -->
+      <div class="complejo-desc-grid">
+
+        <!-- Render principal -->
+        <div class="complejo-render reveal" style="background:none;">
+          <img src="https://i.ibb.co/NnKsFyNs/Isometrico-esquematico.png" alt="Isométrico Complejo Plata" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+        </div>
+
+        <!-- Descripción -->
+        <div class="reveal reveal-delay-1">
+          <p class="label">El concepto</p>
+          <div class="divider"></div>
+          <h3 class="heading-md" style="margin-bottom:24px">
+            Arquitectura introspectiva<br>para una vida completa.
+          </h3>
+          <p class="body-text" style="margin-bottom:40px">
+            Complejo Plata integra tres componentes en perfecta sinfonía: un módulo residencial de alta gama, un Sport Club de alto rendimiento y un Wellness Center de clase internacional. Concreto aparente, acero corten y lujo silencioso.
+          </p>
+
+          <div class="complejo-features">
+
+            <div class="feature-item">
+              <div class="feature-icon">
+                <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+              </div>
+              <div>
+                <div class="feature-title">Residencial</div>
+                <div class="feature-desc">Departamentos de alta gama con acabados de exportación y diseño arquitectónico de firma.</div>
+              </div>
+            </div>
+
+            <div class="feature-item">
+              <div class="feature-icon">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              </div>
+              <div>
+                <div class="feature-title">Sport Club</div>
+                <div class="feature-desc">Instalaciones deportivas de alto rendimiento integradas al tejido del complejo.</div>
+              </div>
+            </div>
+
+            <div class="feature-item">
+              <div class="feature-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+              </div>
+              <div>
+                <div class="feature-title">Wellness Center</div>
+                <div class="feature-desc">Spa, meditación y recuperación activa. Un ecosistema orientado al bienestar integral.</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       7. PILARES DEL DESARROLLO
+  ============================================================ -->
+  <section id="pilares" class="section" aria-labelledby="pilares-title">
+    <div class="container">
+      <p class="label reveal">Pilares</p>
+      <div class="divider reveal"></div>
+      <h2 id="pilares-title" class="heading-lg reveal reveal-delay-1">Lo que sostiene<br>el proyecto.</h2>
+
+      <div class="pilares-grid">
+
+        <div class="pilar-card reveal">
+          <div class="pilar-num">01</div>
+          <div class="pilar-title">Ubicación Estratégica</div>
+          <p class="pilar-desc">San Agustín Tlaxiaca: zona de alto crecimiento poblacional y económico en el corredor metropolitano Hidalgo–CDMX.</p>
+        </div>
+
+        <div class="pilar-card reveal reveal-delay-1">
+          <div class="pilar-num">02</div>
+          <div class="pilar-title">Factibilidad Técnica</div>
+          <p class="pilar-desc">Estudios de suelo, topografía, normativa urbana y factibilidades de servicios completamente validados.</p>
+        </div>
+
+        <div class="pilar-card reveal reveal-delay-2">
+          <div class="pilar-num">03</div>
+          <div class="pilar-title">ROI y Rentabilidad</div>
+          <p class="pilar-desc">TIR proyectada mayor al 18%. Estructura financiera sólida con mecanismos de preventa y flujo estable.</p>
+        </div>
+
+        <div class="pilar-card reveal">
+          <div class="pilar-num">04</div>
+          <div class="pilar-title">Diseño Arquitectónico</div>
+          <p class="pilar-desc">Firma de arquitectura con experiencia en proyectos mixtos. Concreto aparente, acero corten, lujo funcional.</p>
+        </div>
+
+        <div class="pilar-card reveal reveal-delay-1">
+          <div class="pilar-num">05</div>
+          <div class="pilar-title">BIM y Tecnología</div>
+          <p class="pilar-desc">Modelado BIM completo para reducir errores, optimizar costos y acelerar la toma de decisiones de diseño.</p>
+        </div>
+
+        <div class="pilar-card reveal reveal-delay-2">
+          <div class="pilar-num">06</div>
+          <div class="pilar-title">Sostenibilidad</div>
+          <p class="pilar-desc">Criterios de eficiencia energética, captación pluvial y materiales de bajo impacto ambiental integrados desde el diseño.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       8. ANÁLISIS TÉCNICO Y FINANCIERO
+  ============================================================ -->
+  <section id="analisis" class="section" aria-labelledby="analisis-title">
+    <div class="container">
+      <p class="label reveal">Due Diligence</p>
+      <div class="divider reveal"></div>
+      <h2 id="analisis-title" class="heading-lg reveal reveal-delay-1">Análisis técnico<br>y financiero.</h2>
+
+      <!-- Tabs -->
+      <div class="analisis-tabs reveal reveal-delay-2">
+        <button class="tab-btn active" data-tab="financiero">Financiero</button>
+        <button class="tab-btn" data-tab="mercado">Mercado</button>
+        <button class="tab-btn" data-tab="tecnico">Técnico</button>
+        <button class="tab-btn" data-tab="legal">Legal</button>
+        <button class="tab-btn" data-tab="bim">BIM</button>
+      </div>
+
+      <!-- Panel Financiero -->
+      <div class="tab-panel active" id="panel-financiero">
+        <!-- INSTRUCCIÓN: Insertar gráfica financiera real aquí (Chart.js o similar) -->
+
+        <div class="kpi-grid">
+          <div class="kpi-card reveal">
+            <div class="kpi-label">TIR Proyectada</div>
+            <div class="kpi-value positive">>18<small>%</small></div>
+          </div>
+          <div class="kpi-card reveal reveal-delay-1">
+            <div class="kpi-label">VAN</div>
+            <div class="kpi-value positive">+<small>MXN</small></div>
+          </div>
+          <div class="kpi-card reveal reveal-delay-2">
+            <div class="kpi-label">Punto de Equilibrio</div>
+            <div class="kpi-value">36<small>m</small></div>
+          </div>
+          <div class="kpi-card reveal reveal-delay-3">
+            <div class="kpi-label">Flujo de Caja</div>
+            <div class="kpi-value positive">Estable</div>
+          </div>
+        </div>
+
+        <div class="progress-section reveal">
+          <div class="progress-item">
+            <div class="progress-header">
+              <span class="progress-name">TIR</span>
+              <span class="progress-val">18%+</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" data-width="75"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-header">
+              <span class="progress-name">Absorción de Mercado</span>
+              <span class="progress-val">82%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" data-width="82"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-header">
+              <span class="progress-name">Preventa Family & Friends</span>
+              <span class="progress-val">45%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" data-width="45"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-header">
+              <span class="progress-name">Cobertura de Riesgos</span>
+              <span class="progress-val">90%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" data-width="90"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Mercado -->
+      <div class="tab-panel" id="panel-mercado">
+        <p class="body-text" style="margin-bottom:40px">
+          El corredor Pachuca–San Agustín Tlaxiaca registra un crecimiento del 8.3% anual en plusvalía residencial. La demanda de vivienda de alto nivel en Hidalgo supera ampliamente la oferta disponible, creando una ventana de oportunidad estratégica.
+        </p>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Crecimiento Plusvalía</div>
+            <div class="kpi-value positive">8.3<small>%</small></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Demanda no satisfecha</div>
+            <div class="kpi-value positive">Alta</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Competidores directos</div>
+            <div class="kpi-value">2</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Perfil comprador</div>
+            <div class="kpi-value" style="font-size:28px">NSE A/B</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Técnico -->
+      <div class="tab-panel" id="panel-tecnico">
+        <p class="body-text" style="margin-bottom:40px">
+          El terreno cuenta con estudios de mecánica de suelos, capacidad de carga verificada y factibilidades de agua potable, drenaje y energía eléctrica vigentes.
+        </p>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Mecánica de Suelos</div>
+            <div class="kpi-value positive">OK</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Factibilidad Hidráulica</div>
+            <div class="kpi-value positive">OK</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Factibilidad Eléctrica</div>
+            <div class="kpi-value positive">OK</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Superficie</div>
+            <div class="kpi-value">5,000<small> m²</small></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Legal -->
+      <div class="tab-panel" id="panel-legal">
+        <p class="body-text" style="margin-bottom:40px">
+          Predio con escrituras en orden, uso de suelo compatible, sin gravámenes y con régimen jurídico limpio para iniciar trámites de licencia de construcción.
+        </p>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Escrituras</div>
+            <div class="kpi-value positive">Vigentes</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Uso de Suelo</div>
+            <div class="kpi-value positive">Compatible</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Gravámenes</div>
+            <div class="kpi-value positive">Libres</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Régimen Jurídico</div>
+            <div class="kpi-value positive">Limpio</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel BIM -->
+      <div class="tab-panel" id="panel-bim">
+        <p class="body-text" style="margin-bottom:40px">
+          El proyecto se desarrolla íntegramente en entorno BIM, lo que permite coordinación interdisciplinaria en tiempo real, detección de colisiones y optimización de materiales.
+        </p>
+        <div class="bim-grid">
+          <div class="bim-stat reveal">
+            <div class="bim-number">40<span class="bim-suffix">%</span></div>
+            <div class="bim-label">Reducción en errores constructivos</div>
+          </div>
+          <div class="bim-stat reveal reveal-delay-1">
+            <div class="bim-number">25<span class="bim-suffix">%</span></div>
+            <div class="bim-label">Reducción en desperdicios de material</div>
+          </div>
+          <div class="bim-stat reveal reveal-delay-2">
+            <div class="bim-number">100<span class="bim-suffix">%</span></div>
+            <div class="bim-label">Coordinación digital interdisciplinaria</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Riesgos y Mitigación -->
+      <div class="riesgos-grid" style="margin-top:100px">
+        <div>
+          <p class="label reveal">Gestión de riesgos</p>
+          <div class="divider reveal"></div>
+          <h3 class="heading-md reveal reveal-delay-1" style="margin-bottom:40px">Riesgos<br>identificados.</h3>
+        </div>
+        <div></div>
+
+        <div class="riesgo-card reveal">
+          <div class="riesgo-tag">⬤ Riesgo Técnico</div>
+          <h4 class="riesgo-title">Variación en costo de materiales</h4>
+          <p class="riesgo-desc">Fluctuación en precios del acero y concreto ante condiciones de mercado.</p>
+          <div style="height:1px;background:rgba(255,255,255,0.06);margin:24px 0"></div>
+          <div class="mitigacion-tag">⬤ Mitigación</div>
+          <p class="riesgo-desc">Compras programadas y contratos de suministro con precio fijo a 6 meses.</p>
+        </div>
+
+        <div class="riesgo-card reveal reveal-delay-1">
+          <div class="riesgo-tag">⬤ Riesgo de Mercado</div>
+          <h4 class="riesgo-title">Absorción lenta de inventario</h4>
+          <p class="riesgo-desc">Ritmo de ventas por debajo de proyección ante condiciones macroeconómicas.</p>
+          <div style="height:1px;background:rgba(255,255,255,0.06);margin:24px 0"></div>
+          <div class="mitigacion-tag">⬤ Mitigación</div>
+          <p class="riesgo-desc">Estrategia de preventa Family & Friends y apertura anticipada de lista de espera.</p>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       9. TIMELINE DEL PROYECTO
+  ============================================================ -->
+  <section id="timeline" class="section" aria-labelledby="timeline-title">
+    <div class="container">
+      <p class="label reveal">Hoja de ruta</p>
+      <div class="divider reveal"></div>
+      <h2 id="timeline-title" class="heading-lg reveal reveal-delay-1">
+        Timeline<br>del proyecto.
+      </h2>
+
+      <div class="timeline-track">
+
+        <div class="timeline-item reveal">
+          <div class="timeline-dot"></div>
+          <div class="timeline-phase">Fase 01</div>
+          <h3 class="timeline-title">Planeación</h3>
+          <p class="timeline-desc">Definición del programa arquitectónico, estudios de mercado, selección del equipo de diseño y validación de factibilidades.</p>
+          <span class="timeline-period">Trimestre 01</span>
+        </div>
+
+        <div class="timeline-item reveal reveal-delay-1">
+          <div class="timeline-dot"></div>
+          <div class="timeline-phase">Fase 02</div>
+          <h3 class="timeline-title">Validación Técnica</h3>
+          <p class="timeline-desc">Estudios de suelo, mecánica de suelos, levantamientos topográficos, factibilidades de servicios y tramitología ante autoridades.</p>
+          <span class="timeline-period">Trimestre 02</span>
+        </div>
+
+        <div class="timeline-item reveal reveal-delay-2">
+          <div class="timeline-dot"></div>
+          <div class="timeline-phase">Fase 03</div>
+          <h3 class="timeline-title">Preventa</h3>
+          <p class="timeline-desc">Apertura de lista Family & Friends, lanzamiento de campaña de preventa, firma de contratos de promesa de compraventa.</p>
+          <span class="timeline-period">Trimestre 03</span>
+        </div>
+
+        <div class="timeline-item reveal">
+          <div class="timeline-dot"></div>
+          <div class="timeline-phase">Fase 04</div>
+          <h3 class="timeline-title">Construcción</h3>
+          <p class="timeline-desc">Inicio de obra con supervisión BIM, reportes mensuales a inversionistas, avance por frentes de trabajo definidos.</p>
+          <span class="timeline-period">Trimestres 04–10</span>
+        </div>
+
+        <div class="timeline-item reveal reveal-delay-1">
+          <div class="timeline-dot"></div>
+          <div class="timeline-phase">Fase 05</div>
+          <h3 class="timeline-title">Entrega Fase 1</h3>
+          <p class="timeline-desc">Entrega de unidades residenciales y apertura del Sport Club & Wellness Center al mercado.</p>
+          <span class="timeline-period">Trimestre 11</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       10. INVERSIÓN & RENTABILIDAD
+  ============================================================ -->
+  <section id="inversion" class="section" aria-labelledby="inversion-title">
+    <div class="container">
+      <p class="label reveal">Private Equity · Real Estate</p>
+      <div class="divider reveal"></div>
+      <h2 id="inversion-title" class="heading-lg reveal reveal-delay-1">
+        Inversión y<br>rentabilidad.
+      </h2>
+
+      <div class="inversion-layout" style="margin-top:72px">
+
+        <!-- ROI Card -->
+        <div class="roi-card reveal">
+          <div class="roi-main">&gt;18</div>
+          <div class="roi-label">% TIR Anual Proyectada</div>
+
+          <div class="roi-details">
+            <div class="roi-detail-row">
+              <span class="roi-detail-key">TIR</span>
+              <span class="roi-detail-val good">&gt; 18%</span>
+            </div>
+            <div class="roi-detail-row">
+              <span class="roi-detail-key">VAN</span>
+              <span class="roi-detail-val good">Positivo</span>
+            </div>
+            <div class="roi-detail-row">
+              <span class="roi-detail-key">Horizonte</span>
+              <span class="roi-detail-val">36 meses</span>
+            </div>
+            <div class="roi-detail-row">
+              <span class="roi-detail-key">Flujo de Caja</span>
+              <span class="roi-detail-val good">Estable</span>
+            </div>
+            <div class="roi-detail-row">
+              <span class="roi-detail-key">Punto de equilibrio</span>
+              <span class="roi-detail-val">M. 14</span>
+            </div>
+            <div class="roi-detail-row">
+              <span class="roi-detail-key">Estructura</span>
+              <span class="roi-detail-val" style="font-size:18px">Preventa + Capital</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart + Crecimiento -->
+        <div class="reveal reveal-delay-1">
+          <div class="chart-area">
+            <!-- INSTRUCCIÓN: Reemplazar .chart-bars con gráfica real -->
+            <p class="chart-label">Crecimiento proyectado — Flujo acumulado</p>
+            <div class="chart-bars" id="chartBars">
+              <!-- Las barras se generan con JS -->
+            </div>
+          </div>
+
+          <div style="margin-top:56px">
+            <p class="label">Esquema de participación</p>
+            <div class="divider"></div>
+            <p class="body-text">
+              Ofrecemos esquemas de inversión directa con retornos estructurados, participación en utilidades y opciones de adquisición preferencial de unidades residenciales a precio de preventa.
+            </p>
+            <div style="margin-top:36px">
+              <a href="#contacto" class="btn-primary">Agendar una reunión</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       11. GALERÍA
+  ============================================================ -->
+  <section id="galeria" class="section" aria-labelledby="galeria-title">
+    <div class="container">
+      <p class="label reveal">Visualización</p>
+      <div class="divider reveal"></div>
+      <h2 id="galeria-title" class="heading-lg reveal reveal-delay-1">Galería del proyecto.</h2>
+    </div>
+
+    <div class="container">
+      <div class="galeria-grid">
+
+        <!-- Render exterior principal — Airbnb Club vista general -->
+        <!-- Vista general exterior -->
+        <div class="gal-item gal-big reveal">
+          <img src="https://i.ibb.co/84mJwxPP/4k-upscaler-result-6.jpg" alt="Complejo Plata — Vista exterior">
+        </div>
+
+        <!-- GYM interior -->
+        <div class="gal-item gal-med reveal reveal-delay-1">
+          <img src="https://i.ibb.co/vCvV0kZf/GYM.jpg" alt="Gym interior">
+        </div>
+
+        <!-- Club deportivo -->
+        <div class="gal-item gal-med reveal reveal-delay-2">
+          <img src="https://i.ibb.co/JTFQ1ZW/CLUB-2.jpg" alt="Club deportivo">
+        </div>
+
+        <!-- Isométrico esquemático -->
+        <div class="gal-item gal-tall reveal">
+          <img src="https://i.ibb.co/NnKsFyNs/Isometrico-esquematico.png" alt="Isométrico esquemático">
+        </div>
+
+        <!-- Jardín de eventos -->
+        <div class="gal-item gal-wide reveal reveal-delay-1">
+          <img src="https://i.ibb.co/ks5vvnWD/Jardin-de-eventos-airbnb.jpg" alt="Jardín de eventos">
+        </div>
+
+        <!-- Circulación / Plano -->
+        <div class="gal-item gal-sm reveal">
+          <img src="https://i.ibb.co/RG66g2dZ/Circulacion-Airbnb.jpg" alt="Circulación Airbnb">
+        </div>
+
+        <!-- Gym Airbnb -->
+        <div class="gal-item gal-sm reveal reveal-delay-1">
+          <img src="https://i.ibb.co/6050sBJ1/GYM-AIRBNB.jpg" alt="Gym Airbnb">
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       12. CONTACTO
+  ============================================================ -->
+  <section id="contacto" class="section" aria-labelledby="contacto-title">
+    <div class="container">
+      <p class="label reveal">Contacto</p>
+      <div class="divider reveal"></div>
+
+      <div class="contacto-layout">
+
+        <!-- Info -->
+        <div class="reveal">
+          <h2 id="contacto-title" class="heading-lg" style="margin-bottom:32px">
+            Hablemos sobre<br>el futuro del<br>
+            <em style="font-style:italic;color:var(--accent)">desarrollo inmobiliario.</em>
+          </h2>
+
+          <p>Estamos disponibles para inversionistas, socios estratégicos y compradores de primera unidad.</p>
+
+          <div class="contact-detail">
+            <div class="contact-detail-icon">
+              <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 014.09 12 19.79 19.79 0 011.05 3.4 2 2 0 013.04 1h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L7.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+            </div>
+            <div class="contact-detail-text">
+              <strong>Teléfono</strong>
+              <!-- INSTRUCCIÓN: Reemplazar con número real -->
+              +52 771 000 0000
+            </div>
+          </div>
+
+          <div class="contact-detail">
+            <div class="contact-detail-icon">
+              <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            <div class="contact-detail-text">
+              <strong>Correo</strong>
+              <!-- INSTRUCCIÓN: Reemplazar con correo real -->
+              contacto@estudioeboli.mx
+            </div>
+          </div>
+
+          <div class="contact-detail">
+            <div class="contact-detail-icon">
+              <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div class="contact-detail-text">
+              <strong>Ubicación</strong>
+              Hidalgo, México
+            </div>
+          </div>
+
+          <!-- INSTRUCCIÓN: Reemplazar con iframe de Google Maps real -->
+          <div class="map-placeholder">[ Insertar mapa de Google Maps aquí ]</div>
+        </div>
+
+        <!-- Formulario -->
+        <div class="reveal reveal-delay-1">
+          <form id="contactForm" onsubmit="handleForm(event)" novalidate>
+
+            <div class="form-group">
+              <label class="form-label" for="nombre">Nombre completo</label>
+              <input class="form-input" type="text" id="nombre" name="nombre" placeholder="Tu nombre" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="email">Correo electrónico</label>
+              <input class="form-input" type="email" id="email" name="email" placeholder="tu@correo.com" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="telefono">Teléfono</label>
+              <input class="form-input" type="tel" id="telefono" name="telefono" placeholder="+52 771 000 0000" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="perfil">Perfil</label>
+              <select class="form-input" id="perfil" name="perfil" style="background:transparent;-webkit-appearance:none;cursor:pointer">
+                <option value="" style="background:#1a1a1a">Selecciona tu perfil</option>
+                <option value="inversionista" style="background:#1a1a1a">Inversionista</option>
+                <option value="comprador" style="background:#1a1a1a">Comprador de unidad</option>
+                <option value="socio" style="background:#1a1a1a">Socio estratégico</option>
+                <option value="otro" style="background:#1a1a1a">Otro</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="mensaje">Mensaje</label>
+              <textarea class="form-input" id="mensaje" name="mensaje" placeholder="¿Cómo podemos ayudarte?" rows="4"></textarea>
+            </div>
+
+            <div style="margin-top:8px">
+              <button type="submit" class="btn-primary" style="width:100%;border:none;font-family:var(--font-body);cursor:pointer">
+                Enviar Mensaje
+              </button>
+            </div>
+
+            <p id="formMsg" style="margin-top:16px;font-size:13px;color:var(--accent);display:none;">
+              Mensaje enviado. Nos pondremos en contacto pronto.
+            </p>
+
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================ -->
+  <footer id="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-inner">
+
+        <div class="footer-logo">ESTUDIO <span>EBOLI</span></div>
+
+        <p style="font-size:13px;color:var(--ash);max-width:340px;line-height:1.7">
+          Despacho de arquitectura e inversión inmobiliaria. San Agustín Tlaxiaca, Hidalgo, México.
+        </p>
+
+        <div class="footer-social">
+          <!-- INSTRUCCIÓN: Reemplazar href con enlaces reales -->
+
+          <!-- Instagram -->
+          <a href="#" class="social-link" aria-label="Instagram">
+            <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
+
+          <!-- LinkedIn -->
+          <a href="#" class="social-link" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+          </a>
+
+          <!-- Web / Behance -->
+          <a href="#" class="social-link" aria-label="Sitio web">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span class="footer-copy">© 2025 Estudio Eboli. Todos los derechos reservados.</span>
+        <span class="footer-location">Hidalgo, México</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       JAVASCRIPT
+  ============================================================ -->
+  <script>
+    /* ============================================================
+       NAVBAR — scroll effect
+    ============================================================ */
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    /* ============================================================
+       MOBILE MENU
+    ============================================================ */
+    const navToggle = document.getElementById('navToggle');
+    const mobileMenu = document.getElementById('mobileMenu');
+
+    navToggle.addEventListener('click', () => {
+      navToggle.classList.toggle('open');
+      mobileMenu.classList.toggle('open');
+      mobileMenu.setAttribute('aria-hidden', mobileMenu.classList.contains('open') ? 'false' : 'true');
+      document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+    });
+
+    function closeMobile() {
+      navToggle.classList.remove('open');
+      mobileMenu.classList.remove('open');
+      mobileMenu.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    /* ============================================================
+       REVEAL ON SCROLL — IntersectionObserver
+    ============================================================ */
+    const revealEls = document.querySelectorAll('.reveal');
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+    revealEls.forEach(el => revealObserver.observe(el));
+
+    /* ============================================================
+       PROGRESS BARS — animate on scroll
+    ============================================================ */
+    const progressFills = document.querySelectorAll('.progress-fill');
+
+    const progressObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const target = entry.target;
+          const width = target.getAttribute('data-width');
+          target.style.width = width + '%';
+          progressObserver.unobserve(target);
+        }
+      });
+    }, { threshold: 0.5 });
+
+    progressFills.forEach(el => progressObserver.observe(el));
+
+    /* ============================================================
+       TABS — análisis financiero
+    ============================================================ */
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.getAttribute('data-tab');
+
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+
+        btn.classList.add('active');
+        const panel = document.getElementById('panel-' + tab);
+        if (panel) panel.classList.add('active');
+      });
+    });
+
+    /* ============================================================
+       CHART BARS — simulación visual
+       INSTRUCCIÓN: Reemplazar con Chart.js u otra librería real
+    ============================================================ */
+    const chartContainer = document.getElementById('chartBars');
+    if (chartContainer) {
+      const data = [
+        { year: 'M6',  val: 15 },
+        { year: 'M12', val: 30 },
+        { year: 'M18', val: 52 },
+        { year: 'M24', val: 68 },
+        { year: 'M30', val: 82 },
+        { year: 'M36', val: 100 },
+      ];
+
+      data.forEach(d => {
+        const wrap = document.createElement('div');
+        wrap.className = 'bar-wrap';
+
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        bar.style.height = '0px'; // starts at 0 for animation
+
+        const label = document.createElement('span');
+        label.className = 'bar-year';
+        label.textContent = d.year;
+
+        wrap.appendChild(bar);
+        wrap.appendChild(label);
+        chartContainer.appendChild(wrap);
+
+        // Animate when visible
+        const barObserver = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              setTimeout(() => {
+                bar.style.height = (d.val * 1.7) + 'px';
+              }, 200);
+              barObserver.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.5 });
+        barObserver.observe(wrap);
+      });
+    }
+
+    /* ============================================================
+       FORM — simple UX feedback
+       INSTRUCCIÓN: Conectar a backend real (Formspree, Netlify Forms, etc.)
+    ============================================================ */
+    function handleForm(e) {
+      e.preventDefault();
+      const msg = document.getElementById('formMsg');
+      msg.style.display = 'block';
+      e.target.reset();
+      setTimeout(() => { msg.style.display = 'none'; }, 5000);
+    }
+
+    /* ============================================================
+       SMOOTH SCROLL para links internos
+    ============================================================ */
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener('click', function(e) {
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    /* ============================================================
+       HERO — animación de entrada al cargar
+    ============================================================ */
+    window.addEventListener('load', () => {
+      document.querySelectorAll('#hero .reveal').forEach((el, i) => {
+        setTimeout(() => el.classList.add('visible'), 400 + i * 200);
+      });
+    });
+  </script>
+
+</body>
+</html>
